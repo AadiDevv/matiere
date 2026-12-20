@@ -1,0 +1,42 @@
+# Les matières
+
+Une matière = un bruit SVG teinté, fondu sur le dégradé, puis recoupé à la silhouette du voile.
+
+Chaîne du filtre : `feTurbulence` (bruit) → `feColorMatrix` (teinte + opacité) → `feGaussianBlur` (flou, si > 0) → `feBlend` (fusion sur le dégradé) → `feComposite in` (recoupe à la forme).
+
+## Presets
+
+| Preset | Famille | Effet | Quand le choisir | Forme suggérée |
+| --- | --- | --- | --- | --- |
+| `stripes` | anisotrope | stries verticales nettes, brossé | formes inclinées, fond de visuel | carres |
+| `cloud` | fractal | nuages teintés | grand fond d'en-tête | ciel |
+| `soie` | anisotrope | stries larges et floues | version calme de Stripes | carres |
+| `balayage` | anisotrope | stries horizontales | sensation de vitesse | galets |
+| `pluie` | anisotrope, veiné | traits très fins et hauts | discret, technique | biseau |
+| `marbre` | turbulence | veines | matière précieuse, petite dose | galets |
+| `fumee` | turbulence | volutes floues | ambiance, profondeur | biseau |
+| `grain` | fractal fin | papier | casser le lisse d'un dégradé | carres |
+
+Stripes et Cloud sont les valeurs exactes du portfolio. Les autres sont des dérivés.
+
+## Les réglages
+
+| Réglage | Effet | Repères |
+| --- | --- | --- |
+| `type` | `fractalNoise` doux, `turbulence` veiné | |
+| `fx` / `fy` | fréquence horizontale / verticale | **écart fort entre les deux = stries** (fx haut → stries verticales). Égales et basses (≈ 0.01) = nuages. Égales et hautes (≈ 0.8) = grain. |
+| `octaves` | niveau de détail | 2 à 5. Chaque octave = un calcul de plus. |
+| `seed` | tirage | même réglage, autre dessin. Changer pour varier deux voiles voisins. |
+| `densite` | multiplie l'opacité du bruit | 0.7 à 2.2 |
+| `coupe` | décale l'opacité | plus négatif = zones claires coupées, motif plus détaché (−0.25 à −0.95) |
+| `flou` | adoucit le bruit | 0 net ; 2 à 5 pour soie, nuages, fumée |
+| `fusion` | `screen` éclaircit, `normal` pose dessus, `overlay` contraste, `multiply` assombrit | `screen` + teinte blanche = reflets lumineux |
+| `teinte` | couleur du bruit | hex uniquement (une `var()` ne passe pas dans une matrice : retombe sur blanc) |
+
+Les fréquences sont en unités du dessin. Toutes les formes font environ 1500 unités de large, donc un réglage garde le même aspect d'une forme à l'autre.
+
+## Ajouter un preset
+
+1. Le trouver sur le banc d'essai ou avec la planche d'aperçu.
+2. L'ajouter dans `src/presets.ts` (nom, usage en une ligne, réglages, suggestion) et dans le type `NomMatiere` de `src/types.ts`.
+3. Ajouter sa ligne au tableau ci-dessus.
