@@ -82,13 +82,19 @@ export function VoileAnime({ recette, className, style }: { recette: Recette; cl
       }
       case "defilement": {
         if (reduit) { poser(cible); break; }
-        // Progression : 0 quand le haut du voile entre par le bas de l'écran, 1 quand son milieu atteint le milieu.
+        // Progression en position de scroll : 0 quand le haut du voile entre par le bas de l'écran
+        // (ou en haut de page s'il est visible dès l'arrivée), 1 quand son milieu atteint le milieu
+        // de l'écran. Au moins une demi-hauteur d'écran de course, et jamais au-delà du bas de page.
         const suivre = () => {
           cancelAnimationFrame(raf);
           raf = requestAnimationFrame(() => {
             const r = svg.getBoundingClientRect();
             const vh = innerHeight;
-            const k = Math.min(1, Math.max(0, (vh - r.top) / (vh / 2 + r.height / 2)));
+            const haut = r.top + scrollY;
+            const debut = Math.max(0, haut - vh);
+            const max = document.documentElement.scrollHeight - vh;
+            const fin = Math.min(max, Math.max(haut + r.height / 2 - vh / 2, debut + vh / 2));
+            const k = fin > debut ? Math.min(1, Math.max(0, (scrollY - debut) / (fin - debut))) : 1;
             poser(repos + (cible - repos) * k);
           });
         };

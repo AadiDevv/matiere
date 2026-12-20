@@ -45,7 +45,7 @@ L'animation va de l'état de repos à l'état opposé (dispersé → net pour `e
 | `survol` | au survol (et au focus clavier) de l'**élément parent**, retour à la sortie |
 | `clic` | bascule à chaque clic sur l'élément parent |
 | `apparition` | une seule fois, quand le voile entre à l'écran (25 % visible) |
-| `defilement` | suit le scroll : 0 quand le voile entre par le bas, 1 quand son milieu atteint le milieu de l'écran |
+| `defilement` | suit le scroll : 0 quand le voile entre par le bas (ou en haut de page s'il est visible dès l'arrivée), 1 quand son milieu atteint le milieu de l'écran. Course d'au moins une demi-hauteur d'écran, terminée au plus tard en bas de page. |
 
 `duree` en millisecondes (1200 par défaut, ignoré par `defilement`).
 
