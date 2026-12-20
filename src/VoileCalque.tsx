@@ -1,7 +1,7 @@
 import { createElement, type CSSProperties } from "react";
 import { FORMES } from "./formes";
 import { resoudreMatieres } from "./presets";
-import { idRecette, primitivesCalque, recetteEnSvg, type Primitive } from "./rendu";
+import { idRecette, masqueForme, primitivesCalque, type Primitive } from "./rendu";
 import { SvgVoile } from "./SvgVoile";
 import type { Recette } from "./types";
 
@@ -26,10 +26,7 @@ export function VoileCalque({ recette, className, style }: { recette: Recette; c
   const id = idRecette(recette);
   const [vx, vy, vw, vh] = forme.viewBox.split(/\s+/).map(Number);
 
-  // Silhouette pour le masque : la même forme, opaque (le dégradé porte déjà
-  // l'opacité de chaque élément ; la garder ici l'appliquerait deux fois).
-  const silhouette = recetteEnSvg({ forme: recette.forme, degrade: { couleurs: ["#000", "#000"] } }).replace(/ fill-opacity="[^"]*"/g, "");
-  const masque = `url("data:image/svg+xml,${encodeURIComponent(silhouette)}")`;
+  const masque = masqueForme(recette.forme);
 
   /** Une tuile de bruit couvrant tout le viewBox. `decalage` change le tirage. */
   const tuile = (cle: string, decalage: number, styleTuile: CSSProperties) => (

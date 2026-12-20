@@ -189,7 +189,17 @@ export interface Recette {
   bord?: Bord;
   /** Le mouvement du voile, s'il en a un. */
   mouvement?: Mouvement;
+  /** Bande de lumière qui balaie lentement la forme (vitre, glace, satin). CSS pur, indépendant du mouvement. */
+  reflet?: Reflet;
 }
+
+/** Reflet : `true` pour les valeurs par défaut, ou ajusté. */
+export type Reflet = true | {
+  /** Secondes d'un aller du reflet. Par défaut 7. */
+  duree?: number;
+  /** Opacité du pic de lumière, 0 à 1. Par défaut 0.28. */
+  intensite?: number;
+};
 
 /** Nom d'une ambiance : une recette complète prête à l'emploi. */
 export type NomAmbiance = "nuages" | "pluie" | "nuit" | "givre";

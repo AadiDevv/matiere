@@ -21,6 +21,7 @@ function Demo() {
       <section id="nuit"><p>Ambiance · nuit (scintille)</p><div style={plein}><Voile ambiance="nuit" style={remplit} /></div></section>
       <section id="givre"><p>Ambiance · givre (pousse à l'apparition)</p><div style={plein}><Voile ambiance="givre" style={remplit} /></div></section>
       <section id="nuages"><p>Ambiance · nuages (derive, rapide pour le test)</p><div style={plein}><Voile ambiance="nuages" mouvement={{ type: "derive", duree: 20 }} style={remplit} /></div></section>
+      <section id="reflet"><p>Reflet seul sur Satin (et survol du bord dans une enveloppe)</p><div style={carte}><Voile forme="carres" degrade={rose} matiere="satin" bord="eclats" mouvement={{ type: "bord", declencheur: "survol" }} reflet={{ intensite: 0.4 }} style={voile} /></div></section>
       <section id="survol"><p>Bord éclats · survol</p>
         <div style={carte} tabIndex={0}><Voile forme="carres" degrade={rose} bord="eclats" mouvement={{ type: "bord", declencheur: "survol" }} style={voile} /></div></section>
       <section id="clic"><p>Bord aimant · clic</p>

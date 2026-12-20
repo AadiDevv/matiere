@@ -3,7 +3,7 @@ export { PRESETS, resoudreMatiere, resoudreMatieres, type Preset } from "./prese
 export { BORDS, resoudreBord, valeursBord, type PresetBord } from "./bord";
 export { AMBIANCES } from "./ambiances";
 export { FORMES, type Forme } from "./formes";
-export { recetteEnSvg, filtreEnSvg, filtreRecette, filtreEnTexte, idRecette } from "./rendu";
+export { recetteEnSvg, filtreEnSvg, filtreRecette, filtreEnTexte, idRecette, masqueForme } from "./rendu";
 export type {
   Recette,
   Matiere,
@@ -20,4 +20,5 @@ export type {
   Mouvement,
   Declencheur,
   NomAmbiance,
+  Reflet,
 } from "./types";

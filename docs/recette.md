@@ -9,6 +9,7 @@ type Recette = {
   matiere?: Matiere | Matiere[];        // un preset, un preset ajusté, ou des couches superposées
   bord?: NomBord | { preset?: NomBord; etat?: number; ...réglages ajustés };
   mouvement?: { type: "derive" | "scintille" | "bord" | "pousse"; ... };   // un seul, voir mouvement.md
+  reflet?: true | { duree?: number; intensite?: number };                // bande de lumière, se combine au mouvement
 };
 ```
 

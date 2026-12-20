@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { AMBIANCES } from "./ambiances";
+import { AvecReflet } from "./Reflet";
 import { SvgVoile } from "./SvgVoile";
 import { VoileAnime } from "./VoileAnime";
 import { VoileCalque } from "./VoileCalque";
@@ -18,6 +19,7 @@ export type PropsVoile = (Recette | (Partial<Recette> & { ambiance: NomAmbiance 
  * - aucun : `<svg>` statique, Server Component ;
  * - `derive`, `scintille` : calque CSS, Server Component, aucun JavaScript ;
  * - `bord`, `pousse` : composant client, premier rendu fait côté serveur.
+ * `reflet` ajoute par-dessus une bande de lumière qui balaie la forme (CSS).
  *
  * Le voile est décoratif (`aria-hidden`, pas d'événements pointeur). Le
  * placement se fait par `className` ou `style`.
@@ -30,6 +32,17 @@ export type PropsVoile = (Recette | (Partial<Recette> & { ambiance: NomAmbiance 
  */
 export function Voile({ className, style, ...props }: PropsVoile) {
   const recette = resoudre(props);
+  if (!recette.reflet) return <Rendu recette={recette} className={className} style={style} />;
+  // Avec reflet : l'enveloppe reçoit le placement, le voile la remplit.
+  return (
+    <AvecReflet forme={recette.forme} reflet={recette.reflet} className={className} style={style}>
+      <Rendu recette={recette} style={{ display: "block", width: "100%", height: "100%" }} />
+    </AvecReflet>
+  );
+}
+
+/** Le moteur selon le type de mouvement. */
+function Rendu({ recette, className, style }: { recette: Recette } & Placement) {
   const type = recette.mouvement?.type;
   if (type === "bord" || type === "pousse") return <VoileAnime recette={recette} className={className} style={style} />;
   if ((type === "derive" || type === "scintille") && recette.matiere) return <VoileCalque recette={recette} className={className} style={style} />;

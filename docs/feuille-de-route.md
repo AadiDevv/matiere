@@ -13,7 +13,7 @@ Priorité : que Claude Code exploite Matière en autonomie dans les projets pers
 | Animation du bord : survol, clic, apparition, défilement | fait (v0.2) |
 | Dérive lente de la matière (nuages), en CSS | fait (v0.2) |
 | Un seul champ `mouvement` (derive, scintille, bord, pousse) + ambiances (nuages, pluie, nuit, givre) | fait (v0.4) |
-| Reflet qui balaie la vitre (givre du banc « Matières animées ») | à faire si besoin |
+| Reflet qui balaie la forme (`reflet`), ajouté à l'ambiance givre | fait (v0.5) |
 | Banc d'essai en ligne qui lit et écrit les recettes (fusion possible avec gradientframe) | à faire |
 
 ## Texture de bords (à intégrer)

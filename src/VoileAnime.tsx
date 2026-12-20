@@ -27,7 +27,8 @@ export function VoileAnime({ recette, className, style }: { recette: Recette; cl
   useEffect(() => {
     const svg = ref.current;
     const mvt = recette.mouvement;
-    const parent = svg?.parentElement;
+    // Le parent qui écoute : celui du voile, ou celui de son enveloppe de reflet.
+    const parent = (svg?.closest("[data-voile]") ?? svg)?.parentElement;
     if (!svg || !parent || !mvt || (mvt.type !== "bord" && mvt.type !== "pousse")) return;
 
     // Ce que « poser la progression p » veut dire pour ce mouvement.

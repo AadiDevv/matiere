@@ -21,7 +21,7 @@ Un voile a au plus **un** mouvement, choisi par `mouvement.type`. Le type décid
 | `nuages` | ciel + `cloud` + dérive gauche 120 s |
 | `pluie` | ciel sombre + pluie (fy 0.005) + dérive bas 1.4 s, 2 couches |
 | `nuit` | ciel sombre + `etoiles` + scintille 3.2 s |
-| `givre` | ciel acier + couches `buee` + `givre` (halo bleuté) + pousse à l'apparition |
+| `givre` | ciel acier + couches `buee` + `givre` (halo bleuté) + pousse à l'apparition + reflet |
 
 Tout champ passé en plus remplace celui de l'ambiance. Dans un site : toujours remplacer `degrade` par les tokens de la DA.
 
@@ -36,6 +36,17 @@ mouvement: { type: "scintille", duree: 3.2 }
 - **`scintille`** : `duree` d'un cycle allumé → éteint.
 
 Le bruit est dessiné **une fois** dans un calque à part (tuiles raccordées par `stitchTiles`), que le navigateur fait glisser ou fondre. Rend un `<div>` : `className` le place comme d'habitude. Le calque est fusionné avec le mode de la **première** couche de matière et découpé à la silhouette nette de la forme (un bord déchiré ne s'applique qu'au dégradé). `prefers-reduced-motion` : immobile.
+
+## Le reflet
+
+```ts
+reflet: true                              // duree 7 s, intensite 0.28
+reflet: { duree: 10, intensite: 0.4 }
+```
+
+Une bande de lumière en diagonale qui fait un aller-retour lent sur la forme (vitre, glace, satin). Ce n'est pas un mouvement de la matière : il se **combine** avec n'importe quel `mouvement`. CSS pur (`transform`, `soft-light`), découpé à la silhouette, Server Component.
+
+Le voile est alors rendu dans une enveloppe `<div data-voile>` qui reçoit `className` / `style` ; `survol` et `clic` écoutent toujours le parent de cette enveloppe.
 
 ## Le bord (effet Texture de Figma)
 

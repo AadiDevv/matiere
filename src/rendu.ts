@@ -228,6 +228,18 @@ export function filtreEnSvg(m: ReglagesMatiere, id: string, zone: [number, numbe
 
 /**
  * <summary>
+ * Silhouette opaque de la forme en `url(...)` pour `mask-image` : découpe un
+ * calque HTML (bruit en mouvement, reflet) exactement à la forme du voile.
+ * L'opacité des éléments est retirée : le dégradé la porte déjà.
+ * </summary>
+ */
+export function masqueForme(forme: Recette["forme"]): string {
+  const svg = recetteEnSvg({ forme, degrade: { couleurs: ["#000", "#000"] } }).replace(/ fill-opacity="[^"]*"/g, "");
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+/**
+ * <summary>
  * SVG autonome d'une recette. Sert à prévisualiser hors React, à vérifier
  * un rendu dans un navigateur, ou à exporter une image pour Figma.
  * </summary>

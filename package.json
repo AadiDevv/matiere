@@ -1,6 +1,6 @@
 {
   "name": "matiere",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "Voiles SVG, dégradés et matières de bruit réutilisables entre mes sites.",
   "type": "module",

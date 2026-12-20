@@ -41,12 +41,13 @@ export const AMBIANCES: Record<NomAmbiance, { nom: string; usage: string; recett
   },
   givre: {
     nom: "Givre",
-    usage: "Buée puis fissures de glace avec halo bleuté, qui poussent à l'apparition.",
+    usage: "Buée puis fissures de glace avec halo bleuté, qui poussent à l'apparition ; un reflet balaie la vitre.",
     recette: {
       forme: "ciel",
       degrade: { couleurs: ["#d6ecf7", "#3c6e9e"], angle: 70 },
       matiere: ["buee", { preset: "givre", halo: "#9ee0ff", coupe: 1.55 }],
       mouvement: { type: "pousse", declencheur: "apparition", duree: 4500 },
+      reflet: true,
     },
   },
 };
