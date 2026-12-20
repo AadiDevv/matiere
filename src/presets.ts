@@ -121,6 +121,12 @@ export const PRESETS: Record<NomMatiere, Preset> = {
     reglages: { type: "fractalNoise", fx: 0.04, fy: 0.04, octaves: 5, seed: 19, densite: 1.2, coupe: -0.4, flou: 0, fusion: "multiply", teinte: "#6b6a78" },
     suggestion: { forme: "biseau", couleurs: ["#e5e7eb", "#cbd5e1", "#94a3b8"] },
   },
+  buee: {
+    nom: "Buée",
+    usage: "Voile blanc très fin, comme de la condensation. En couche sous Givre, ou seul pour adoucir.",
+    reglages: { type: "fractalNoise", fx: 0.8, fy: 0.8, octaves: 3, seed: 4, densite: 1.1, coupe: -0.5, flou: 0, fusion: "screen", teinte: "#ffffff" },
+    suggestion: { forme: "ciel", couleurs: ["#d6ecf7", "#7fb4d6", "#3c6e9e"] },
+  },
 };
 
 /**
@@ -133,4 +139,22 @@ export function resoudreMatiere(m: Matiere): ReglagesMatiere {
   if (typeof m === "string") return { ...PRESETS[m].reglages };
   const { preset, ...ajustements } = m;
   return { ...PRESETS[preset ?? "stripes"].reglages, ...ajustements };
+}
+
+/** Une matière ou des couches → liste de réglages complets (vide si absente). */
+export function resoudreMatieres(m: Matiere | Matiere[] | undefined): ReglagesMatiere[] {
+  if (!m) return [];
+  return (Array.isArray(m) ? m : [m]).map(resoudreMatiere);
+}
+
+/**
+ * <summary>
+ * Coupe d'une matière à la progression `p` du mouvement `pousse`. À 0, rien
+ * n'est visible ; à 1, la coupe réglée. Le seuil balaie le bruit : le motif
+ * naît là où il est le plus marqué, puis s'étend.
+ * </summary>
+ */
+export function coupePousse(m: ReglagesMatiere, p: number): number {
+  const vide = m.densite < 0 ? 0 : -m.densite;
+  return vide + (m.coupe - vide) * p;
 }

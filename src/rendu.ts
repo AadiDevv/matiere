@@ -1,6 +1,6 @@
 import { paliersCassure, resoudreBord, valeursBord } from "./bord";
 import { FORMES, type Element } from "./formes";
-import { resoudreMatiere } from "./presets";
+import { coupePousse, resoudreMatieres } from "./presets";
 import type { Degrade, Recette, ReglagesBord, ReglagesMatiere } from "./types";
 
 /**
@@ -57,14 +57,19 @@ function rgb(teinte: string): [number, number, number] {
  * dégradé → recoupe à la silhouette (sinon le bruit déborde en rectangle).
  * </summary>
  */
-export function etapesFiltre(m: ReglagesMatiere) {
-  const [r, g, b] = rgb(m.teinte);
+export function etapesFiltre(m: ReglagesMatiere, coupe = m.coupe) {
   return {
     turbulence: { type: m.type, baseFrequency: `${n(m.fx)} ${n(m.fy)}`, numOctaves: m.octaves, seed: m.seed },
-    matrice: `0 0 0 0 ${n(r)}  0 0 0 0 ${n(g)}  0 0 0 0 ${n(b)}  0 0 0 ${n(m.densite, 2)} ${n(m.coupe, 2)}`,
+    matrice: matriceMatiere(m, coupe),
     flou: m.flou > 0 ? n(m.flou, 1) : null,
     fusion: m.fusion,
   };
+}
+
+/** Matrice teinte + opacité d'une matière, pour une coupe donnée (animée par `pousse`). */
+export function matriceMatiere(m: ReglagesMatiere, coupe = m.coupe): string {
+  const [r, g, b] = rgb(m.teinte);
+  return `0 0 0 0 ${n(r)}  0 0 0 0 ${n(g)}  0 0 0 0 ${n(b)}  0 0 0 ${n(m.densite, 2)} ${n(coupe, 3)}`;
 }
 
 /**
@@ -86,16 +91,57 @@ export interface Filtre {
   primitives: Primitive[];
 }
 
-/** Primitives de la matière : bruit → teinte → flou → fusion → recoupe. Sortie : `m`. */
-function primitivesMatiere(m: ReglagesMatiere): Primitive[] {
-  const f = etapesFiltre(m);
+/**
+ * <summary>
+ * Bruit teinté d'une couche de matière, sortie `t{i}` : bruit → teinte et
+ * opacité → flou → halo (copie floutée et teintée glissée dessous). La
+ * matrice porte `data-matiere` : le mouvement `pousse` n'écrit qu'elle.
+ * </summary>
+ */
+function primitivesBruit(m: ReglagesMatiere, i: number, coupe: number, stitch = false): Primitive[] {
+  const f = etapesFiltre(m, coupe);
+  const t = `t${i}`;
+  const halo: Primitive[] = m.halo
+    ? ((): Primitive[] => {
+        const [r, g, b] = rgb(m.halo as string);
+        return [
+          { el: "feGaussianBlur", attrs: { in: t, stdDeviation: 3.5, result: `h${i}` } },
+          { el: "feColorMatrix", attrs: { in: `h${i}`, type: "matrix", values: `0 0 0 0 ${n(r)}  0 0 0 0 ${n(g)}  0 0 0 0 ${n(b)}  0 0 0 1.6 0`, result: `h${i}` } },
+          { el: "feMerge", attrs: { result: t }, enfants: [{ el: "feMergeNode", attrs: { in: `h${i}` } }, { el: "feMergeNode", attrs: { in: t } }] },
+        ];
+      })()
+    : [];
   return [
-    { el: "feTurbulence", attrs: { ...f.turbulence, result: "n" } },
-    { el: "feColorMatrix", attrs: { in: "n", type: "matrix", values: f.matrice, result: "t" } },
-    ...(f.flou ? [{ el: "feGaussianBlur", attrs: { in: "t", stdDeviation: f.flou, result: "t" } }] : []),
-    { el: "feBlend", attrs: { in: "t", in2: "SourceGraphic", mode: f.fusion, result: "m" } },
-    { el: "feComposite", attrs: { in: "m", in2: "SourceGraphic", operator: "in", result: "m" } },
+    { el: "feTurbulence", attrs: { ...f.turbulence, ...(stitch ? { stitchTiles: "stitch" } : {}), result: `n${i}` } },
+    { el: "feColorMatrix", attrs: { "data-matiere": i, in: `n${i}`, type: "matrix", values: f.matrice, result: t } },
+    ...(f.flou ? [{ el: "feGaussianBlur", attrs: { in: t, stdDeviation: f.flou, result: t } }] : []),
+    ...halo,
   ];
+}
+
+/** Couches de matière fondues l'une sur l'autre sur le dégradé, puis recoupées à la forme. Sortie : `m`. */
+function primitivesMatieres(couches: ReglagesMatiere[], coupes: number[]): Primitive[] {
+  const out: Primitive[] = [];
+  couches.forEach((m, i) => {
+    out.push(...primitivesBruit(m, i, coupes[i]));
+    out.push({ el: "feBlend", attrs: { in: `t${i}`, in2: i === 0 ? "SourceGraphic" : "m", mode: m.fusion, result: "m" } });
+  });
+  out.push({ el: "feComposite", attrs: { in: "m", in2: "SourceGraphic", operator: "in", result: "m" } });
+  return out;
+}
+
+/**
+ * <summary>
+ * Bruit seul des couches, fusionnées entre elles, sans dégradé ni recoupe :
+ * le calque des mouvements CSS (`derive`, `scintille`). `stitchTiles` rend
+ * la tuile raccordable sans couture. `decalage` change le tirage (scintille).
+ * </summary>
+ */
+export function primitivesCalque(couches: ReglagesMatiere[], decalage = 0): Primitive[] {
+  const out: Primitive[] = [];
+  couches.forEach((m, i) => out.push(...primitivesBruit({ ...m, seed: m.seed + decalage }, i, m.coupe, true)));
+  out.push({ el: "feMerge", attrs: {}, enfants: couches.map((_, i) => ({ el: "feMergeNode", attrs: { in: `t${i}` } })) });
+  return out;
 }
 
 /**
@@ -131,17 +177,20 @@ function primitivesBord(b: ReglagesBord, etat: number, entree: string): Primitiv
  * <summary>
  * Filtre complet d'une recette, ou `null` sans matière ni bord. Avec un bord,
  * la zone de calcul s'élargit de son radius : la matière peut sortir de la
- * forme. `sansMatiere` sert à la dérive, où la matière vit dans un calque à part.
+ * forme. `sansMatiere` sert aux mouvements CSS, où la matière vit dans un calque à part.
  * </summary>
  */
-export function filtreRecette(r: Recette, id: string, sansMatiere = false): Filtre | null {
+export function filtreRecette(r: Recette, id: string, options: { sansMatiere?: boolean; etatPousse?: number } = {}): Filtre | null {
   const forme = FORMES[r.forme];
-  const matiere = r.matiere && !sansMatiere ? resoudreMatiere(r.matiere) : null;
+  const couches = options.sansMatiere ? [] : resoudreMatieres(r.matiere);
   const bord = r.bord ? resoudreBord(r.bord) : null;
-  if (!matiere && !bord) return null;
+  if (!couches.length && !bord) return null;
+  // `pousse` : rendu de départ invisible (0), sauf demande contraire (planche, export).
+  const p = r.mouvement?.type === "pousse" ? (options.etatPousse ?? 0) : 1;
+  const coupes = couches.map((m) => coupePousse(m, p));
   const primitives = [
-    ...(matiere ? primitivesMatiere(matiere) : []),
-    ...(bord ? primitivesBord(bord.reglages, bord.etat, matiere ? "m" : "SourceGraphic") : []),
+    ...(couches.length ? primitivesMatieres(couches, coupes) : []),
+    ...(bord ? primitivesBord(bord.reglages, bord.etat, couches.length ? "m" : "SourceGraphic") : []),
   ];
   const [x, y, w, h] = forme.zone;
   const marge = bord ? bord.reglages.radius : 0;
@@ -174,7 +223,7 @@ function elementEnSvg(e: Element): string {
 
 /** Filtre d'une matière seule, en texte (compatibilité v0.1). */
 export function filtreEnSvg(m: ReglagesMatiere, id: string, zone: [number, number, number, number]): string {
-  return filtreEnTexte({ id, zone, primitives: primitivesMatiere(m) });
+  return filtreEnTexte({ id, zone, primitives: primitivesMatieres([m], [m.coupe]) });
 }
 
 /**
@@ -190,7 +239,8 @@ export function recetteEnSvg(r: Recette): string {
   const stops = stopsDegrade(r.degrade)
     .map((s) => `<stop offset="${s.offset}" style="stop-color:${s.couleur}"/>`)
     .join("");
-  const f = filtreRecette(r, `${id}-f`);
+  // Planche et export : un `pousse` est montré à son état final.
+  const f = filtreRecette(r, `${id}-f`, { etatPousse: 1 });
   const filtre = f ? filtreEnTexte(f) : "";
   const ratio = forme.ratio ? ` preserveAspectRatio="${forme.ratio}"` : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${forme.viewBox}"${ratio} overflow="visible" aria-hidden="true">

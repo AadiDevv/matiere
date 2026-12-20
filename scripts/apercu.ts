@@ -13,7 +13,7 @@
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { BORDS, FORMES, PRESETS, recetteEnSvg, type NomBord, type NomForme, type NomMatiere, type Recette } from "../src/index.ts";
+import { AMBIANCES, BORDS, FORMES, PRESETS, recetteEnSvg, type NomAmbiance, type NomBord, type NomForme, type NomMatiere, type Recette } from "../src/index.ts";
 
 type Carte = { titre: string; recette: Recette };
 
@@ -37,7 +37,9 @@ function planche(): Carte[] {
       recette: { forme: "carres" as NomForme, degrade: { couleurs: ["#ff1f5a", "#b010f0"] }, bord: { preset: k, etat } },
     })),
   );
-  return [...presets, ...formes, ...bords];
+  // Ambiances, à leur état final (une ambiance `pousse` est montrée poussée).
+  const ambiances = (Object.keys(AMBIANCES) as NomAmbiance[]).map((k) => ({ titre: `Ambiance · ${AMBIANCES[k].nom}`, recette: AMBIANCES[k].recette }));
+  return [...presets, ...formes, ...bords, ...ambiances];
 }
 
 function lire(arg: string): Carte[] {

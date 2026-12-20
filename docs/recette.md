@@ -4,23 +4,24 @@ Une recette décrit un rendu complet. C'est le format unique : le composant le l
 
 ```ts
 type Recette = {
-  forme: "carres" | "biseau" | "galets" | "fuseau" | "ciel";
+  forme: "carres" | "biseau" | "galets" | "fuseau" | "ciel" | "bande";
   degrade: { couleurs: string[]; angle?: number };
-  matiere?: NomMatiere | { preset?: NomMatiere; ...réglages ajustés };
-  bord?: NomBord | { preset?: NomBord; etat?: number; ...réglages ajustés };   // voir mouvement.md
-  animation?: { declencheur: "survol" | "apparition" | "defilement" | "clic"; duree?: number };
-  derive?: { direction?: "gauche" | "droite" | "haut" | "bas"; duree?: number };
+  matiere?: Matiere | Matiere[];        // un preset, un preset ajusté, ou des couches superposées
+  bord?: NomBord | { preset?: NomBord; etat?: number; ...réglages ajustés };
+  mouvement?: { type: "derive" | "scintille" | "bord" | "pousse"; ... };   // un seul, voir mouvement.md
 };
 ```
+
+Ou une **ambiance** (recette complète prête à l'emploi) dont on remplace des champs : `<Voile ambiance="pluie" degrade={…} />`.
 
 ## Les trois couches
 
 1. **Forme** : la silhouette du voile. Voir [formes.md](formes.md).
 2. **Dégradé** : remplit la forme. 2 couleurs ou plus, réparties régulièrement. `angle` en degrés (0 = gauche → droite, 90 = haut → bas, par défaut -45 = bas-gauche → haut-droite). Couleurs en hex ou `var(--token)` : dans un site, **toujours passer les tokens de la DA**.
-3. **Matière** (facultative) : le bruit posé sur le dégradé. Sans matière, le voile ne coûte rien à afficher, et un dégradé seul est déjà très beau.
-4. **Bord** (facultatif) : le contour déchiré en éclats, figé ou animé (`animation`). Voir [mouvement.md](mouvement.md).
+3. **Matière** (facultative) : le bruit posé sur le dégradé. Sans matière, le voile ne coûte rien à afficher, et un dégradé seul est déjà très beau. Un tableau superpose des couches, la première en dessous (ex. `["buee", "givre"]`).
+4. **Bord** (facultatif) : le contour déchiré en éclats, figé ou animé. Voir [mouvement.md](mouvement.md).
 
-`derive` fait glisser la matière lentement (nuages qui passent). Voir [mouvement.md](mouvement.md).
+5. **Mouvement** (facultatif, un seul) : dérive, scintillement, bord animé ou pousse. Voir [mouvement.md](mouvement.md).
 
 ## Exemples
 
@@ -43,7 +44,7 @@ Les champs de la recette sont les props de `<Voile>`, plus `className` et `style
 <Voile {...recette} className="absolute inset-x-0 top-0 h-[40rem]" />
 ```
 
-Le voile est décoratif (`aria-hidden`, pas d'événements pointeur). Statique ou en dérive, il est sans hook et marche en Server Component ; avec `animation`, il devient un composant client (le premier rendu reste fait côté serveur).
+Le voile est décoratif (`aria-hidden`, pas d'événements pointeur). Statique, en dérive ou en scintillement, il est sans hook et marche en Server Component ; avec un mouvement `bord` ou `pousse`, il devient un composant client (le premier rendu reste fait côté serveur).
 
 ## Hors React
 

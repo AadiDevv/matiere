@@ -25,6 +25,7 @@ Chaîne du filtre : `feTurbulence` (bruit) → `feColorMatrix` (teinte + opacit�
 | `etoiles` | fractal fin, seuil haut | points lumineux épars | fond sombre, nuit | ciel |
 | `velours` | grain, multiply sombre | profondeur | matière riche, chaude | carres |
 | `beton` | fractal, multiply gris | minéral | fond calme | biseau |
+| `buee` | fractal fin, blanc léger | condensation | couche sous `givre`, ou pour adoucir | ciel |
 
 Stripes et Cloud reproduisent le portfolio. Cloud y était réglé sur un dessin de 960 unités : ses valeurs sont ramenées à 1500 unités (fréquence × 0.64, flou × 1.56). Les autres presets sont des dérivés.
 
@@ -42,9 +43,14 @@ Stripes et Cloud reproduisent le portfolio. Cloud y était réglé sur un dessin
 | `coupe` | décale l'opacité | plus négatif = zones claires coupées, motif plus détaché (−0.25 à −0.95 ; jusqu'à −6 avec une forte densité) |
 | `flou` | adoucit le bruit | 0 net ; 2 à 5 pour soie, nuages, fumée |
 | `fusion` | `screen` éclaircit, `normal` pose dessus, `overlay` contraste, `multiply` assombrit | `screen` + teinte blanche = reflets lumineux |
+| `halo` | halo flouté de cette couleur sous le motif (hex) | lumière prise dans la matière : `givre` + `#9ee0ff` |
 | `teinte` | couleur du bruit | hex uniquement (une `var()` ne passe pas dans une matrice : retombe sur blanc) |
 
 Les fréquences sont en unités du dessin. Toutes les formes font environ 1500 unités de large, donc un réglage garde le même aspect d'une forme à l'autre.
+
+## Superposer
+
+`matiere: ["buee", { preset: "givre", halo: "#9ee0ff" }]` : chaque couche est fondue (avec sa propre `fusion`) sur la précédente, la première sur le dégradé, puis le tout est recoupé à la forme. Deux couches suffisent ; chacune coûte un bruit de plus.
 
 ## Ajouter un preset
 

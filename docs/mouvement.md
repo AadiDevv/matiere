@@ -1,72 +1,88 @@
 # Bord et mouvement
 
-Deux façons de faire vivre un voile : **déchirer son bord** (figé ou animé), et **faire dériver sa matière**.
+Un voile a au plus **un** mouvement, choisi par `mouvement.type`. Le type décide du moteur ; il n'y a pas d'option qui en annule une autre.
+
+| `type` | Effet | Moteur | Coût |
+| --- | --- | --- | --- |
+| `derive` | la matière glisse (nuages, pluie) | CSS, Server Component | quasi nul |
+| `scintille` | deux tirages s'allument en alternance (étoiles) | CSS, Server Component | quasi nul |
+| `bord` | le bord déchiré se rassemble ou éclate | JavaScript (client) | recalcul pendant l'animation |
+| `pousse` | la matière apparaît, des points les plus marqués vers le reste (givre) | JavaScript (client) | recalcul pendant l'animation |
+
+## Ambiances : le plus simple
+
+```tsx
+<Voile ambiance="pluie" className="…" />
+<Voile ambiance="nuit" degrade={{ couleurs: ["var(--bg-1)", "var(--bg-2)"] }} className="…" />   // champs remplacés
+```
+
+| Ambiance | Recette |
+| --- | --- |
+| `nuages` | ciel + `cloud` + dérive gauche 120 s |
+| `pluie` | ciel sombre + pluie (fy 0.005) + dérive bas 1.4 s, 2 couches |
+| `nuit` | ciel sombre + `etoiles` + scintille 3.2 s |
+| `givre` | ciel acier + couches `buee` + `givre` (halo bleuté) + pousse à l'apparition |
+
+Tout champ passé en plus remplace celui de l'ambiance. Dans un site : toujours remplacer `degrade` par les tokens de la DA.
+
+## Les mouvements CSS
+
+```ts
+mouvement: { type: "derive", direction: "bas", duree: 1.4, couches: 2 }
+mouvement: { type: "scintille", duree: 3.2 }
+```
+
+- **`derive`** : `direction` (`gauche` par défaut, `droite`, `haut`, `bas`) ; `duree` en secondes pour une traversée (120 = nuages à peine perceptibles, ~1.5 = pluie) ; `couches: 2` ajoute une seconde couche, autre tirage, 1.6 × plus lente et plus pâle (profondeur).
+- **`scintille`** : `duree` d'un cycle allumé → éteint.
+
+Le bruit est dessiné **une fois** dans un calque à part (tuiles raccordées par `stitchTiles`), que le navigateur fait glisser ou fondre. Rend un `<div>` : `className` le place comme d'habitude. Le calque est fusionné avec le mode de la **première** couche de matière et découpé à la silhouette nette de la forme (un bord déchiré ne s'applique qu'au dégradé). `prefers-reduced-motion` : immobile.
 
 ## Le bord (effet Texture de Figma)
 
-Le bruit **déplace** les pixels de la forme au lieu de la colorer : l'intérieur reste plein, le bord se déchire en éclats. Il s'applique à n'importe quelle forme, avec ou sans matière.
+Le bruit **déplace** les pixels de la forme au lieu de la colorer : l'intérieur reste plein, le bord se déchire en éclats.
 
-Chaîne du filtre : `feTurbulence` → `feComponentTransfer discrete` (cassure, si > 1) → `feDisplacementMap` → `feComposite in` (si `clip`). Calcul en sRGB, comme le banc d'essai.
+Chaîne : `feTurbulence` → `feComponentTransfer discrete` (cassure) → `feDisplacementMap` → `feComposite in` (si `clip`). Calcul en sRGB, comme le banc d'essai.
 
 | Réglage | Figma | Effet |
 | --- | --- | --- |
-| `tailleX` / `tailleY` | Size X / Y | taille des grains (= 1 / fréquence). Égales = morceaux ronds, différentes = étirés. |
+| `tailleX` / `tailleY` | Size X / Y | taille des grains. Égales = morceaux ronds, différentes = étirés. |
 | `radius` | Radius | jusqu'où les éclats partent du bord. |
-| `clip` | Clip to shape | garde tout dans la silhouette : seul le bord se ronge. |
-| `cassure` | — | paliers du bruit. **0 = déformation molle (flaque) ; 6 à 12 = éclats nets** qui partent d'un bloc. |
+| `clip` | Clip to shape | tout reste dans la silhouette : seul le bord se ronge. |
+| `cassure` | — | **0 = déformation molle (flaque) ; 6 à 12 = éclats nets**. |
 | `detail` | — | octaves. 2-3 : bords d'éclats cassés plutôt que mous. |
-| `anime` | — | réglages qui suivent la progression (0 = forme nette, 1 = effet complet). |
-| `repos` | — | progression au repos, avant toute action. |
-
-### Presets
+| `anime` | — | réglages qui suivent la progression (0 = net, 1 = effet complet). |
+| `repos` | — | progression au repos. |
 
 | Preset | Effet | Repos | Animé |
 | --- | --- | --- | --- |
-| `eclats` | explosion : morceaux ronds qui grossissent et partent. **Réglage validé par l'utilisateur.** | dispersé | taille X, taille Y, radius |
+| `eclats` | explosion : morceaux ronds qui grossissent et partent. **Validé par l'utilisateur.** | dispersé | taille X, taille Y, radius |
 | `aimant` | éclats allongés en X, attirés vers la forme | dispersé | taille X |
-| `erosion` | le bord se ronge, la silhouette reste (`clip`) | net | radius |
+| `erosion` | le bord se ronge, la silhouette reste | net | radius |
 
 ```ts
-bord: "eclats"                                  // figé à son état de repos (dispersé)
-bord: { preset: "eclats", etat: 0.4 }           // figé à 40 %
-bord: { preset: "eclats", radius: 90, cassure: 6 }
+bord: "eclats"                                   // figé à son état de repos
+bord: { preset: "eclats", etat: 0.4, radius: 90 }  // figé à 40 %, ajusté
 ```
 
-### Animer le bord
+## Les mouvements animés en JavaScript
 
-```tsx
-<Voile forme="carres" degrade={…} bord="eclats" animation={{ declencheur: "apparition" }} className="…" />
+```ts
+mouvement: { type: "bord", declencheur: "apparition", duree: 1200 }    // `bord` absent → "eclats"
+mouvement: { type: "pousse", declencheur: "defilement" }
 ```
 
-L'animation va de l'état de repos à l'état opposé (dispersé → net pour `eclats`, net → rongé pour `erosion`).
+- **`bord`** : de l'état de repos du bord à l'état opposé.
+- **`pousse`** : de rien à la matière complète. Le seuil balaie le bruit (coupe animée), sur toutes les couches à la fois. Au premier rendu (serveur), la matière est invisible.
 
 | `declencheur` | Comportement |
 | --- | --- |
-| `survol` | au survol (et au focus clavier) de l'**élément parent**, retour à la sortie |
+| `survol` | survol et focus clavier de l'**élément parent**, retour à la sortie |
 | `clic` | bascule à chaque clic sur l'élément parent |
-| `apparition` | une seule fois, quand le voile entre à l'écran (25 % visible) |
-| `defilement` | suit le scroll : 0 quand le voile entre par le bas (ou en haut de page s'il est visible dès l'arrivée), 1 quand son milieu atteint le milieu de l'écran. Course d'au moins une demi-hauteur d'écran, terminée au plus tard en bas de page. |
+| `apparition` | une fois, quand le voile entre à l'écran (25 % visible) |
+| `defilement` | suit le scroll : 0 à l'entrée par le bas (ou en haut de page s'il est visible dès l'arrivée), 1 quand son milieu atteint le milieu de l'écran ; course d'au moins une demi-hauteur d'écran, terminée au plus tard en bas de page |
 
-`duree` en millisecondes (1200 par défaut, ignoré par `defilement`).
-
-Le voile ignore le pointeur : pour `survol` et `clic`, c'est son **parent** (la carte, la section) qui écoute. Le placer dans l'élément qui doit réagir.
-
-Fonctionnement : premier rendu (serveur compris) à l'état de repos ; ensuite seuls deux attributs du filtre changent (`baseFrequency`, `scale`), sans rendu React. Rien ne tourne entre deux animations ; `defilement` n'écoute le scroll que voile visible. `prefers-reduced-motion` : saut direct à l'état final.
-
-## La dérive (nuages qui passent)
-
-```tsx
-<Voile forme="ciel" degrade={…} matiere="cloud" derive={{ direction: "gauche", duree: 120 }} className="…" />
-```
-
-La matière est dessinée **une fois** dans une bande de deux tuiles raccordées (`stitchTiles`), que le navigateur fait glisser en CSS (`transform`). Le bruit n'est jamais recalculé : coût quasi nul, aucun JavaScript, Server Component.
-
-- `direction` : `gauche` (défaut), `droite`, `haut`, `bas`.
-- `duree` : secondes pour une traversée. 120 par défaut : à peine perceptible, c'est le but. Sous 40, ça se voit trop.
-- Rend un `<div>` (et non un `<svg>`) : `className` le place comme d'habitude.
-- La fusion de la matière passe par `mix-blend-mode` ; la silhouette par `mask-image`.
-- Ignorée si la recette a un `bord`. `prefers-reduced-motion` : immobile.
+`duree` en millisecondes (1200 pour `bord`, 4500 pour `pousse` ; ignorée par `defilement`). Seuls quelques attributs du filtre changent à chaque image, sans rendu React ; rien ne tourne entre deux animations ; `defilement` n'écoute le scroll que voile visible. `prefers-reduced-motion` : saut à l'état final.
 
 ## Vérifier
 
-`npm run demo -- <dossier>` construit une page React avec chaque déclencheur et la dérive (voir [verifier.md](verifier.md)).
+`npm run demo -- <dossier>` : page React avec les ambiances et chaque déclencheur (voir [verifier.md](verifier.md)).

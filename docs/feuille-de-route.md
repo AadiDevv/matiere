@@ -8,11 +8,12 @@ Priorité : que Claude Code exploite Matière en autonomie dans les projets pers
 | Skill Claude `matiere` + boucle de vérification (planche d'aperçu) | fait (v0.1) |
 | Enrichir les formes par rôle (depuis bg-forms et formes-svg) | à faire |
 | Dégradés : radial, conique, stops non réguliers | à faire |
-| Superposer deux matières (ex. Cloud + Stripes) | à faire |
+| Superposer des matières (couches) | fait (v0.4) |
 | Bord déchiré (Texture de Figma) : presets éclats, aimant, érosion | fait (v0.2) |
 | Animation du bord : survol, clic, apparition, défilement | fait (v0.2) |
 | Dérive lente de la matière (nuages), en CSS | fait (v0.2) |
-| Animer d'autres réglages de matière (flou, densité) à l'interaction | à faire |
+| Un seul champ `mouvement` (derive, scintille, bord, pousse) + ambiances (nuages, pluie, nuit, givre) | fait (v0.4) |
+| Reflet qui balaie la vitre (givre du banc « Matières animées ») | à faire si besoin |
 | Banc d'essai en ligne qui lit et écrit les recettes (fusion possible avec gradientframe) | à faire |
 
 ## Texture de bords (à intégrer)

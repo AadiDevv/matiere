@@ -1,6 +1,7 @@
-export { Voile } from "./Voile";
-export { PRESETS, resoudreMatiere, type Preset } from "./presets";
+export { Voile, type PropsVoile } from "./Voile";
+export { PRESETS, resoudreMatiere, resoudreMatieres, type Preset } from "./presets";
 export { BORDS, resoudreBord, valeursBord, type PresetBord } from "./bord";
+export { AMBIANCES } from "./ambiances";
 export { FORMES, type Forme } from "./formes";
 export { recetteEnSvg, filtreEnSvg, filtreRecette, filtreEnTexte, idRecette } from "./rendu";
 export type {
@@ -16,7 +17,7 @@ export type {
   NomBord,
   ReglagesBord,
   ReglageAnime,
-  Animation,
+  Mouvement,
   Declencheur,
-  Derive,
+  NomAmbiance,
 } from "./types";

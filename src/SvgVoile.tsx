@@ -7,7 +7,7 @@ export interface PropsSvg {
   recette: Recette;
   className?: string;
   style?: CSSProperties;
-  /** Sans la matière : utilisé par la dérive, où la matière vit dans un calque à part. */
+  /** Sans la matière : utilisé par les mouvements CSS, où la matière vit dans un calque à part. */
   sansMatiere?: boolean;
   /** Accès au `<svg>` pour l'animation (prop ordinaire : marche en React 18 comme 19). */
   refSvg?: Ref<SVGSVGElement>;
@@ -16,13 +16,13 @@ export interface PropsSvg {
 /**
  * <summary>
  * Le SVG d'une recette, sans hook ni état : rendu identique côté serveur et
- * client. `Voile`, `VoileAnime` et `VoileDerive` le partagent.
+ * client. `Voile`, `VoileAnime` et `VoileCalque` le partagent.
  * </summary>
  */
 export function SvgVoile({ recette, className, style, sansMatiere, refSvg }: PropsSvg) {
   const forme = FORMES[recette.forme];
   const id = idRecette(recette);
-  const filtre = filtreRecette(recette, `${id}-f`, sansMatiere);
+  const filtre = filtreRecette(recette, `${id}-f`, { sansMatiere });
 
   return (
     <svg

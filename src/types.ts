@@ -41,6 +41,8 @@ export interface ReglagesMatiere {
   fusion: Fusion;
   /** Couleur du bruit (hex ou `var(--token)`). */
   teinte: string;
+  /** Halo flouté sous le motif, de cette couleur (hex) : lumière prise dans la matière (givre). */
+  halo?: string;
 }
 
 /** Nom d'un preset de matière livré par la bibliothèque. */
@@ -61,7 +63,8 @@ export type NomMatiere =
   | "encre"
   | "etoiles"
   | "velours"
-  | "beton";
+  | "beton"
+  | "buee";
 
 /**
  * <summary>
@@ -129,47 +132,64 @@ export type NomBord = "eclats" | "aimant" | "erosion";
  */
 export type Bord = NomBord | ({ preset?: NomBord; etat?: number } & Partial<ReglagesBord>);
 
-/** Ce qui lance l'animation du bord. */
+/** Ce qui lance un mouvement animé (`bord`, `pousse`). */
 export type Declencheur = "survol" | "apparition" | "defilement" | "clic";
 
 /**
  * <summary>
- * Animation du bord, de son état de repos vers l'état opposé.
- * - `survol` : au passage de la souris sur l'élément parent du voile (et au focus clavier), retour à la sortie.
- * - `apparition` : une seule fois, quand le voile entre à l'écran.
- * - `defilement` : la progression suit le scroll, du bas de l'écran jusqu'au milieu.
- * - `clic` : bascule à chaque clic sur l'élément parent.
+ * Le mouvement d'un voile : **un seul** par voile, choisi par `type`.
+ *
+ * En CSS pur (bruit calculé une fois, aucun JavaScript, Server Component) :
+ * - `derive` : la matière glisse (nuages, pluie).
+ * - `scintille` : deux tirages de la matière s'allument en alternance (étoiles).
+ *
+ * Par le moteur d'animation (composant client, attributs du filtre écrits directement) :
+ * - `bord` : le bord déchiré va de son état de repos à l'état opposé (éclats, aimant, érosion).
+ * - `pousse` : la matière apparaît, des points les plus marqués vers le reste (givre).
+ *
+ * Déclencheurs : `survol` / `clic` écoutent l'élément **parent** du voile ;
+ * `apparition` joue une fois à l'entrée à l'écran ; `defilement` suit le scroll.
  * </summary>
  */
-export interface Animation {
-  declencheur: Declencheur;
-  /** Durée en millisecondes (sans effet pour `defilement`). Par défaut 1200. */
-  duree?: number;
-}
+export type Mouvement =
+  | {
+      type: "derive";
+      /** Sens. Par défaut `gauche`. */
+      direction?: "gauche" | "droite" | "haut" | "bas";
+      /** Secondes pour une traversée. Par défaut 120 (nuages) ; ~1.5 pour la pluie. */
+      duree?: number;
+      /** 2 = une seconde couche plus lente et plus pâle, pour la profondeur. Par défaut 1. */
+      couches?: 1 | 2;
+    }
+  | {
+      type: "scintille";
+      /** Secondes d'un cycle allumé → éteint. Par défaut 3.2. */
+      duree?: number;
+    }
+  | {
+      type: "bord";
+      declencheur: Declencheur;
+      /** Millisecondes (ignoré par `defilement`). Par défaut 1200. */
+      duree?: number;
+    }
+  | {
+      type: "pousse";
+      declencheur: Declencheur;
+      /** Millisecondes (ignoré par `defilement`). Par défaut 4500. */
+      duree?: number;
+    };
 
-/**
- * <summary>
- * Dérive lente de la matière (nuages qui passent). Le bruit est calculé une
- * seule fois puis glissé par le compositeur du navigateur : quasi gratuit.
- * </summary>
- */
-export interface Derive {
-  /** Sens du mouvement. Par défaut `gauche`. */
-  direction?: "gauche" | "droite" | "haut" | "bas";
-  /** Secondes pour une traversée complète. Par défaut 120 : à peine perceptible, c'est voulu. */
-  duree?: number;
-}
-
-/** Rendu complet : la forme, son dégradé, la matière et le bord éventuels. */
+/** Rendu complet : forme, dégradé, matière(s), bord et mouvement. */
 export interface Recette {
   forme: NomForme;
   degrade: Degrade;
-  /** Absente = dégradé seul, sans aucun coût de calcul. */
-  matiere?: Matiere;
-  /** Bord déchiré façon Texture de Figma, figé ou animé. */
+  /** Absente = dégradé seul, sans aucun coût. Tableau = couches superposées, la première en dessous. */
+  matiere?: Matiere | Matiere[];
+  /** Bord déchiré façon Texture de Figma. Figé, ou animé par `mouvement: { type: "bord" }`. */
   bord?: Bord;
-  /** Anime le bord. Sans effet sans `bord`. */
-  animation?: Animation;
-  /** Fait dériver la matière. Sans effet sans `matiere` ; ignoré si `bord` est présent. */
-  derive?: Derive;
+  /** Le mouvement du voile, s'il en a un. */
+  mouvement?: Mouvement;
 }
+
+/** Nom d'une ambiance : une recette complète prête à l'emploi. */
+export type NomAmbiance = "nuages" | "pluie" | "nuit" | "givre";

@@ -11,8 +11,8 @@ Le bruit est calculé par le navigateur, pixel par pixel, quand il dessine. Pas 
 
 ## Le mouvement
 
-- **Animation du bord** : recalcule le filtre à chaque image, mais seulement pendant l'animation (1 à 2 s) et seulement voile visible. Garder la surface moyenne (une carte, un visuel), pas un fond pleine page.
-- **Dérive** : le bruit est calculé une fois puis glissé par le compositeur. Quasi gratuit, même en grand.
+- **`bord` et `pousse`** : recalculent le filtre à chaque image, mais seulement pendant l'animation et seulement voile visible. Garder la surface moyenne (une carte, un visuel), pas un fond pleine page. `pousse` sur deux couches = deux bruits recalculés.
+- **`derive` et `scintille`** : le bruit est calculé une fois puis glissé ou fondu par le compositeur. Quasi gratuit, même en grand.
 
 ## Ce qui ne coûte rien
 

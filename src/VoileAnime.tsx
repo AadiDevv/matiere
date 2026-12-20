@@ -2,20 +2,22 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import { resoudreBord, valeursBord } from "./bord";
-import { idRecette } from "./rendu";
+import { coupePousse, resoudreMatieres } from "./presets";
+import { idRecette, matriceMatiere } from "./rendu";
 import { SvgVoile } from "./SvgVoile";
 import type { Recette } from "./types";
 
 /**
  * <summary>
- * Voile dont le bord s'anime. Le premier rendu (serveur compris) est l'état
- * de repos ; ensuite, l'animation écrit directement deux attributs du filtre
- * (`baseFrequency`, `scale`) : React ne refait aucun rendu, et rien ne tourne
- * entre deux animations ni hors écran.
+ * Voile animé par le moteur JavaScript : mouvements `bord` et `pousse`.
  *
- * Les déclencheurs `survol` et `clic` écoutent l'élément **parent** du voile
- * (la carte ou la section qui le contient), le voile lui-même ignorant le
- * pointeur.
+ * Le premier rendu (serveur compris) est l'état de repos. Ensuite, chaque
+ * image écrit directement quelques attributs du filtre (`baseFrequency` et
+ * `scale` du bord, ou la matrice des matières) : React ne refait aucun rendu,
+ * et rien ne tourne entre deux animations ni hors écran.
+ *
+ * `survol` et `clic` écoutent l'élément **parent** du voile (la carte ou la
+ * section qui le contient), le voile lui-même ignorant le pointeur.
  * </summary>
  */
 export function VoileAnime({ recette, className, style }: { recette: Recette; className?: string; style?: CSSProperties }) {
@@ -24,26 +26,43 @@ export function VoileAnime({ recette, className, style }: { recette: Recette; cl
 
   useEffect(() => {
     const svg = ref.current;
-    if (!svg || !recette.bord || !recette.animation) return;
-    const bruit = svg.querySelector('[data-bord="bruit"]');
-    const deplacement = svg.querySelector('[data-bord="deplacement"]');
-    const parent = svg.parentElement;
-    if (!bruit || !deplacement || !parent) return;
+    const mvt = recette.mouvement;
+    const parent = svg?.parentElement;
+    if (!svg || !parent || !mvt || (mvt.type !== "bord" && mvt.type !== "pousse")) return;
 
-    const { reglages, etat: repos } = resoudreBord(recette.bord);
+    // Ce que « poser la progression p » veut dire pour ce mouvement.
+    let poserBrut: (p: number) => void;
+    let repos: number;
+    let duree: number;
+    if (mvt.type === "bord") {
+      if (!recette.bord) return;
+      const bruit = svg.querySelector('[data-bord="bruit"]');
+      const deplacement = svg.querySelector('[data-bord="deplacement"]');
+      if (!bruit || !deplacement) return;
+      const { reglages, etat } = resoudreBord(recette.bord);
+      repos = etat;
+      duree = mvt.duree ?? 1200;
+      poserBrut = (p) => {
+        const v = valeursBord(reglages, p);
+        bruit.setAttribute("baseFrequency", v.baseFrequency);
+        deplacement.setAttribute("scale", v.scale);
+      };
+    } else {
+      const couches = resoudreMatieres(recette.matiere);
+      const matrices = couches.map((_, i) => svg.querySelector(`[data-matiere="${i}"]`));
+      if (!couches.length || matrices.some((m) => !m)) return;
+      repos = 0;
+      duree = mvt.duree ?? 4500;
+      poserBrut = (p) => couches.forEach((m, i) => matrices[i]!.setAttribute("values", matriceMatiere(m, coupePousse(m, p))));
+    }
+
     const cible = repos > 0.5 ? 0 : 1;
-    const duree = recette.animation.duree ?? 1200;
     const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let p = repos;
     let raf = 0;
     const nettoyages: (() => void)[] = [];
+    const poser = (v: number) => { p = v; poserBrut(v); };
 
-    const poser = (v: number) => {
-      p = v;
-      const val = valeursBord(reglages, v);
-      bruit.setAttribute("baseFrequency", val.baseFrequency);
-      deplacement.setAttribute("scale", val.scale);
-    };
     const aller = (vers: number) => {
       cancelAnimationFrame(raf);
       if (reduit) return poser(vers);
@@ -56,12 +75,12 @@ export function VoileAnime({ recette, className, style }: { recette: Recette; cl
       };
       raf = requestAnimationFrame(pas);
     };
-    const ecouter = <K extends keyof HTMLElementEventMap>(cibleEv: HTMLElement | Window, ev: K, fn: () => void) => {
+    const ecouter = (cibleEv: HTMLElement, ev: keyof HTMLElementEventMap, fn: () => void) => {
       cibleEv.addEventListener(ev, fn, { passive: true });
       nettoyages.push(() => cibleEv.removeEventListener(ev, fn));
     };
 
-    switch (recette.animation.declencheur) {
+    switch (mvt.declencheur) {
       case "survol":
         ecouter(parent, "pointerenter", () => aller(cible));
         ecouter(parent, "pointerleave", () => aller(repos));
