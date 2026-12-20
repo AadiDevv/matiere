@@ -24,33 +24,37 @@ export function AvecReflet({ forme, reflet, className, style, children }: {
   const pic = reflet === true ? 0.28 : (reflet.intensite ?? 0.28);
   const masque = masqueForme(forme);
   return (
-    <div data-voile="" aria-hidden className={className} style={{ pointerEvents: "none", position: "relative", ...style }}>
+    // Pas de `position` sur l'enveloppe : elle vient de `className` (souvent `absolute`), un style
+    // inline l'écraserait. Le repère des calques est un div intérieur.
+    <div data-voile="" aria-hidden className={className} style={{ pointerEvents: "none", ...style }}>
       <style>{`@keyframes matiere-reflet{from{transform:translateX(-35%)}to{transform:translateX(35%)}}
 @media (prefers-reduced-motion:reduce){.matiere-reflet{animation:none!important}}`}</style>
-      {children}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          overflow: "hidden",
-          maskImage: masque,
-          WebkitMaskImage: masque,
-          maskSize: "100% 100%",
-          WebkitMaskSize: "100% 100%",
-          maskRepeat: "no-repeat",
-          WebkitMaskRepeat: "no-repeat",
-        }}
-      >
+      <div style={{ position: "relative", width: "100%", height: "100%" }}>
+        {children}
         <div
-          className="matiere-reflet"
           style={{
             position: "absolute",
-            inset: "-20%",
-            background: `linear-gradient(115deg, transparent 38%, rgb(255 255 255 / ${pic}) 47%, rgb(255 255 255 / ${pic * 0.22}) 52%, transparent 60%)`,
-            mixBlendMode: "soft-light",
-            animation: `matiere-reflet ${duree}s ease-in-out infinite alternate`,
+            inset: 0,
+            overflow: "hidden",
+            maskImage: masque,
+            WebkitMaskImage: masque,
+            maskSize: "100% 100%",
+            WebkitMaskSize: "100% 100%",
+            maskRepeat: "no-repeat",
+            WebkitMaskRepeat: "no-repeat",
           }}
-        />
+        >
+          <div
+            className="matiere-reflet"
+            style={{
+              position: "absolute",
+              inset: "-20%",
+              background: `linear-gradient(115deg, transparent 38%, rgb(255 255 255 / ${pic}) 47%, rgb(255 255 255 / ${pic * 0.22}) 52%, transparent 60%)`,
+              mixBlendMode: "soft-light",
+              animation: `matiere-reflet ${duree}s ease-in-out infinite alternate`,
+            }}
+          />
+        </div>
       </div>
     </div>
   );
