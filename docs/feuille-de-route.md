@@ -9,7 +9,10 @@ Priorité : que Claude Code exploite Matière en autonomie dans les projets pers
 | Enrichir les formes par rôle (depuis bg-forms et formes-svg) | à faire |
 | Dégradés : radial, conique, stops non réguliers | à faire |
 | Superposer deux matières (ex. Cloud + Stripes) | à faire |
-| Animation : réglages qui varient selon une action (survol, scroll, clic) | à faire |
+| Bord déchiré (Texture de Figma) : presets éclats, aimant, érosion | fait (v0.2) |
+| Animation du bord : survol, clic, apparition, défilement | fait (v0.2) |
+| Dérive lente de la matière (nuages), en CSS | fait (v0.2) |
+| Animer d'autres réglages de matière (flou, densité) à l'interaction | à faire |
 | Banc d'essai en ligne qui lit et écrit les recettes (fusion possible avec gradientframe) | à faire |
 
 ## Texture de bords (à intégrer)
@@ -18,3 +21,9 @@ Reprise de l'effet **Texture** de Figma : le bruit **déplace** les pixels de la
 - Size X / Y (Figma) = `1 / baseFrequency` ; Radius = `scale` du déplacement ; Clip to shape = `feComposite operator="in"`.
 - Animer Size ou Radius de 0 à N = la forme se disloque ; de N à 0 = elle se rassemble.
 - Banc d'essai : https://claude.ai/artifact/1Q9ek4ELYatuz2XAyjD8xF
+
+### Explosion — réglage validé par l'utilisateur (2026-12-20)
+
+Un curseur `p` (0 → 1) pilote ensemble Size X = Size Y (taille × p), Radius (× p). Ajouts validés : **Cassure** (bruit découpé en paliers mélangés via `feComponentTransfer type="discrete"` → éclats rigides au lieu de flaque) et **Détail** (octaves).
+Config préférée : forme carrés inclinés, taille max 18, étirement 1, radius max 140, poussée 0, cassure 10, détail 2.
+Intégré en v0.2 : preset `eclats` (poussée non reprise, réglée à 0 par l'utilisateur). Voir `docs/mouvement.md`.

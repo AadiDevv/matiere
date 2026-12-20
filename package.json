@@ -1,6 +1,6 @@
 {
   "name": "matiere",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Voiles SVG, dégradés et matières de bruit réutilisables entre mes sites.",
   "type": "module",
@@ -13,7 +13,8 @@
   ],
   "scripts": {
     "check": "tsc --noEmit",
-    "apercu": "tsx scripts/apercu.ts"
+    "apercu": "tsx scripts/apercu.ts",
+    "demo": "node scripts/demo.mjs"
   },
   "peerDependencies": {
     "react": ">=18"
@@ -21,6 +22,10 @@
   "devDependencies": {
     "@types/node": "^20.19.43",
     "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.25.10",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0"
   }

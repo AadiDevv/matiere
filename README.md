@@ -2,7 +2,7 @@
 
 Voiles SVG, dégradés et matières de bruit, réutilisables entre mes sites.
 
-Un **voile** est une forme décorative posée derrière le contenu. On le remplit d'un **dégradé**, et on peut y ajouter une **matière** : un bruit SVG (`feTurbulence`) qui donne des stries, des nuages, du grain, du marbre…
+Un **voile** est une forme décorative posée derrière le contenu. On le remplit d'un **dégradé**, et on peut y ajouter une **matière** : un bruit SVG (`feTurbulence`) qui donne des stries, des nuages, du grain, du marbre… On peut aussi **déchirer son bord** en éclats (figé ou animé au survol, au scroll, à l'apparition) et faire **dériver** sa matière lentement.
 
 ```tsx
 import { Voile } from "matiere";
@@ -20,7 +20,7 @@ import { Voile } from "matiere";
 Le dépôt est public : on installe une version taguée depuis son archive GitHub. Pas besoin de git dans l'image Docker.
 
 ```bash
-npm install https://github.com/AadiDevv/matiere/archive/refs/tags/v0.1.0.tar.gz
+npm install https://github.com/AadiDevv/matiere/archive/refs/tags/v0.2.0.tar.gz
 ```
 
 Puis, dans `next.config.ts` : `transpilePackages: ["matiere"]` (le paquet est livré en TypeScript source).
@@ -39,6 +39,7 @@ Premier site intégré : le portfolio (scène gradientframe).
 | [docs/recette.md](docs/recette.md) | Le format **recette** : forme + dégradé + matière. À lire en premier. |
 | [docs/matieres.md](docs/matieres.md) | Les presets et ce que fait chaque réglage. |
 | [docs/formes.md](docs/formes.md) | Le catalogue des voiles et comment en ajouter un. |
+| [docs/mouvement.md](docs/mouvement.md) | Le **bord** déchiré (Texture de Figma), son **animation** et ses déclencheurs, la **dérive** des nuages. |
 | [docs/verifier.md](docs/verifier.md) | Voir un rendu sans site : la planche d'aperçu. |
 | [docs/performance.md](docs/performance.md) | Ce qui coûte, et comment rester léger. |
 | [docs/feuille-de-route.md](docs/feuille-de-route.md) | La suite : animation, superposition, banc d'essai en ligne. |
@@ -49,6 +50,7 @@ Premier site intégré : le portfolio (scène gradientframe).
 npm run check                 # typage
 npm run apercu                # planche de tous les presets et formes → apercu.html
 npm run apercu -- '<recette JSON>' sortie.html
+npm run demo -- <dossier>     # page React : voiles animés et dérive → <dossier>/demo.html
 ```
 
 ## Origine

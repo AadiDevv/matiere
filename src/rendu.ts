@@ -1,6 +1,7 @@
+import { paliersCassure, resoudreBord, valeursBord } from "./bord";
 import { FORMES, type Element } from "./formes";
 import { resoudreMatiere } from "./presets";
-import type { Degrade, Recette, ReglagesMatiere } from "./types";
+import type { Degrade, Recette, ReglagesBord, ReglagesMatiere } from "./types";
 
 /**
  * <summary>
@@ -66,6 +67,103 @@ export function etapesFiltre(m: ReglagesMatiere) {
   };
 }
 
+/**
+ * <summary>
+ * Description neutre d'une primitive de filtre : rendue en texte par
+ * `recetteEnSvg` et en JSX par `<Voile>`. Les noms d'attributs sont ceux du
+ * SVG (déjà en camelCase), valables dans les deux mondes.
+ * </summary>
+ */
+export interface Primitive {
+  el: string;
+  attrs: Record<string, string | number>;
+  enfants?: Primitive[];
+}
+
+export interface Filtre {
+  id: string;
+  zone: [number, number, number, number];
+  primitives: Primitive[];
+}
+
+/** Primitives de la matière : bruit → teinte → flou → fusion → recoupe. Sortie : `m`. */
+function primitivesMatiere(m: ReglagesMatiere): Primitive[] {
+  const f = etapesFiltre(m);
+  return [
+    { el: "feTurbulence", attrs: { ...f.turbulence, result: "n" } },
+    { el: "feColorMatrix", attrs: { in: "n", type: "matrix", values: f.matrice, result: "t" } },
+    ...(f.flou ? [{ el: "feGaussianBlur", attrs: { in: "t", stdDeviation: f.flou, result: "t" } }] : []),
+    { el: "feBlend", attrs: { in: "t", in2: "SourceGraphic", mode: f.fusion, result: "m" } },
+    { el: "feComposite", attrs: { in: "m", in2: "SourceGraphic", operator: "in", result: "m" } },
+  ];
+}
+
+/**
+ * <summary>
+ * Primitives du bord (Texture de Figma) appliquées à `entree`. Les deux
+ * primitives animées portent `data-bord` : l'animation ne touche qu'elles.
+ * </summary>
+ */
+function primitivesBord(b: ReglagesBord, etat: number, entree: string): Primitive[] {
+  const v = valeursBord(b, etat);
+  const paliers = paliersCassure(b.cassure);
+  // Calcul en sRGB, comme le banc d'essai où les presets ont été réglés : en linearRGB
+  // (le défaut), le bruit et ses paliers sont tassés et les éclats changent d'allure.
+  const srgb = { colorInterpolationFilters: "sRGB" };
+  return [
+    { el: "feTurbulence", attrs: { ...srgb, "data-bord": "bruit", type: "fractalNoise", baseFrequency: v.baseFrequency, numOctaves: b.detail, seed: b.seed, result: "bn" } },
+    ...(paliers
+      ? [{
+          el: "feComponentTransfer",
+          attrs: { ...srgb, in: "bn", result: "bn" },
+          enfants: [
+            { el: "feFuncR", attrs: { type: "discrete", tableValues: paliers } },
+            { el: "feFuncG", attrs: { type: "discrete", tableValues: paliers } },
+          ],
+        }]
+      : []),
+    { el: "feDisplacementMap", attrs: { ...srgb, "data-bord": "deplacement", in: entree, in2: "bn", scale: v.scale, xChannelSelector: "R", yChannelSelector: "G", result: "b" } },
+    ...(b.clip ? [{ el: "feComposite", attrs: { in: "b", in2: "SourceGraphic", operator: "in" } }] : []),
+  ];
+}
+
+/**
+ * <summary>
+ * Filtre complet d'une recette, ou `null` sans matière ni bord. Avec un bord,
+ * la zone de calcul s'élargit de son radius : la matière peut sortir de la
+ * forme. `sansMatiere` sert à la dérive, où la matière vit dans un calque à part.
+ * </summary>
+ */
+export function filtreRecette(r: Recette, id: string, sansMatiere = false): Filtre | null {
+  const forme = FORMES[r.forme];
+  const matiere = r.matiere && !sansMatiere ? resoudreMatiere(r.matiere) : null;
+  const bord = r.bord ? resoudreBord(r.bord) : null;
+  if (!matiere && !bord) return null;
+  const primitives = [
+    ...(matiere ? primitivesMatiere(matiere) : []),
+    ...(bord ? primitivesBord(bord.reglages, bord.etat, matiere ? "m" : "SourceGraphic") : []),
+  ];
+  const [x, y, w, h] = forme.zone;
+  const marge = bord ? bord.reglages.radius : 0;
+  return { id, zone: [x - marge, y - marge, w + 2 * marge, h + 2 * marge], primitives };
+}
+
+function primitiveEnSvg(p: Primitive, indent = "  "): string {
+  // Seul attribut de présentation utilisé : React l'écrit en camelCase, le SVG texte en kebab-case.
+  const nom = (k: string) => (k === "colorInterpolationFilters" ? "color-interpolation-filters" : k);
+  const attrs = Object.entries(p.attrs).map(([k, v]) => ` ${nom(k)}="${v}"`).join("");
+  if (!p.enfants) return `${indent}<${p.el}${attrs}/>`;
+  return `${indent}<${p.el}${attrs}>\n${p.enfants.map((e) => primitiveEnSvg(e, indent + "  ")).join("\n")}\n${indent}</${p.el}>`;
+}
+
+/** Filtre en texte : ce que le banc d'essai affiche, et ce que `recetteEnSvg` intègre. */
+export function filtreEnTexte(f: Filtre): string {
+  const [x, y, w, h] = f.zone;
+  return `<filter id="${f.id}" filterUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}">
+${f.primitives.map((p) => primitiveEnSvg(p)).join("\n")}
+</filter>`;
+}
+
 function elementEnSvg(e: Element): string {
   const op = e.opacite !== undefined ? ` fill-opacity="${e.opacite}"` : "";
   const tr = e.transform ? ` transform="${e.transform}"` : "";
@@ -74,17 +172,9 @@ function elementEnSvg(e: Element): string {
   return `<path d="${e.d}"${tr}${op}/>`;
 }
 
-/** Filtre seul, en texte : c'est ce que le banc d'essai affiche sous « Copier le filtre ». */
+/** Filtre d'une matière seule, en texte (compatibilité v0.1). */
 export function filtreEnSvg(m: ReglagesMatiere, id: string, zone: [number, number, number, number]): string {
-  const f = etapesFiltre(m);
-  const [x, y, w, h] = zone;
-  const flou = f.flou ? `\n  <feGaussianBlur in="t" stdDeviation="${f.flou}" result="t"/>` : "";
-  return `<filter id="${id}" filterUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}">
-  <feTurbulence type="${f.turbulence.type}" baseFrequency="${f.turbulence.baseFrequency}" numOctaves="${f.turbulence.numOctaves}" seed="${f.turbulence.seed}" result="n"/>
-  <feColorMatrix in="n" type="matrix" values="${f.matrice}" result="t"/>${flou}
-  <feBlend in="t" in2="SourceGraphic" mode="${f.fusion}" result="m"/>
-  <feComposite in="m" in2="SourceGraphic" operator="in"/>
-</filter>`;
+  return filtreEnTexte({ id, zone, primitives: primitivesMatiere(m) });
 }
 
 /**
@@ -100,14 +190,15 @@ export function recetteEnSvg(r: Recette): string {
   const stops = stopsDegrade(r.degrade)
     .map((s) => `<stop offset="${s.offset}" style="stop-color:${s.couleur}"/>`)
     .join("");
-  const filtre = r.matiere ? filtreEnSvg(resoudreMatiere(r.matiere), `${id}-f`, forme.zone) : "";
+  const f = filtreRecette(r, `${id}-f`);
+  const filtre = f ? filtreEnTexte(f) : "";
   const ratio = forme.ratio ? ` preserveAspectRatio="${forme.ratio}"` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${forme.viewBox}"${ratio} aria-hidden="true">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${forme.viewBox}"${ratio} overflow="visible" aria-hidden="true">
 <defs>
 <linearGradient id="${id}-g" x1="${ax.x1}" y1="${ax.y1}" x2="${ax.x2}" y2="${ax.y2}">${stops}</linearGradient>
 ${filtre}
 </defs>
-${forme.rotation ? `<g transform="${forme.rotation}">` : ""}<g fill="url(#${id}-g)"${r.matiere ? ` filter="url(#${id}-f)"` : ""}>
+${forme.rotation ? `<g transform="${forme.rotation}">` : ""}<g fill="url(#${id}-g)"${f ? ` filter="url(#${id}-f)"` : ""}>
 ${forme.elements.map(elementEnSvg).join("\n")}
 </g>${forme.rotation ? "</g>" : ""}
 </svg>`;

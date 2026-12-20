@@ -9,6 +9,11 @@ Le bruit est calculé par le navigateur, pixel par pixel, quand il dessine. Pas 
 - **L'animation du bruit.** Changer une fréquence, un seed ou le flou recalcule tout à chaque image. Animer `transform` ou `opacity` du voile, en revanche, ne recalcule rien.
 - **Le nombre de voiles avec matière** visibles en même temps.
 
+## Le mouvement
+
+- **Animation du bord** : recalcule le filtre à chaque image, mais seulement pendant l'animation (1 à 2 s) et seulement voile visible. Garder la surface moyenne (une carte, un visuel), pas un fond pleine page.
+- **Dérive** : le bruit est calculé une fois puis glissé par le compositeur. Quasi gratuit, même en grand.
+
 ## Ce qui ne coûte rien
 
 - Un voile **sans matière** (dégradé seul).

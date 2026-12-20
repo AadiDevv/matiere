@@ -13,7 +13,7 @@
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { FORMES, PRESETS, recetteEnSvg, type NomForme, type NomMatiere, type Recette } from "../src/index.ts";
+import { BORDS, FORMES, PRESETS, recetteEnSvg, type NomBord, type NomForme, type NomMatiere, type Recette } from "../src/index.ts";
 
 type Carte = { titre: string; recette: Recette };
 
@@ -30,7 +30,14 @@ function planche(): Carte[] {
     titre: `Forme · ${FORMES[k].nom} (dégradé seul)`,
     recette: { forme: k, degrade: { couleurs: ["#b010f0", "#4830ff", "#00c0ff"] } },
   }));
-  return [...presets, ...formes];
+  // Chaque bord à mi-course et à son état complet.
+  const bords = (Object.keys(BORDS) as NomBord[]).flatMap((k) =>
+    [0.5, 1].map((etat) => ({
+      titre: `Bord · ${BORDS[k].nom} (${etat * 100} %)`,
+      recette: { forme: "carres" as NomForme, degrade: { couleurs: ["#ff1f5a", "#b010f0"] }, bord: { preset: k, etat } },
+    })),
+  );
+  return [...presets, ...formes, ...bords];
 }
 
 function lire(arg: string): Carte[] {
