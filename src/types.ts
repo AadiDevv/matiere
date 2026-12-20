@@ -64,7 +64,7 @@ export type NomMatiere =
 export type Matiere = NomMatiere | ({ preset?: NomMatiere } & Partial<ReglagesMatiere>);
 
 /** Nom d'une forme de voile du catalogue. */
-export type NomForme = "carres" | "biseau" | "galets" | "fuseau" | "ciel";
+export type NomForme = "carres" | "biseau" | "galets" | "fuseau" | "ciel" | "bande";
 
 /**
  * <summary>

@@ -23,8 +23,16 @@ export interface Forme {
   viewBox: string;
   /** Zone de calcul du filtre [x, y, largeur, hauteur]. Le bruit n'est calculé que là : la garder serrée. */
   zone: [number, number, number, number];
-  /** `none` pour une forme qui peut s'étirer sans se déformer visiblement (fondus). */
-  ratio?: "none";
+  /**
+   * Cadrage dans le conteneur (`preserveAspectRatio`). `none` : s'étire (fondus).
+   * `xMidYMid slice` : remplit et rogne (grands fonds). Absent : forme entière.
+   */
+  ratio?: "none" | "xMidYMid slice";
+  /**
+   * Rotation du repère du filtre. Les stries d'une matière suivent les axes du
+   * repère où le filtre est posé : pour des stries de biais, on tourne le repère.
+   */
+  rotation?: string;
   elements: Element[];
 }
 
@@ -79,9 +87,19 @@ export const FORMES: Record<NomForme, Forme> = {
   },
   ciel: {
     nom: "Aplat (ciel)",
-    usage: "Grand fond rectangulaire : en-tête, bandeau de clôture. À masquer en fondu vers la page.",
+    usage: "Grand fond rectangulaire : en-tête, ciel. Remplit son conteneur. À masquer en fondu vers la page.",
     viewBox: "0 0 1500 940",
     zone: [0, 0, 1500, 940],
+    ratio: "xMidYMid slice",
     elements: [{ el: "rect", width: 1500, height: 940 }],
+  },
+  bande: {
+    nom: "Bande inclinée",
+    usage: "Bandeau pleine largeur dont la matière part de biais (-22°) : clôture de page, transition.",
+    viewBox: "0 0 1500 933",
+    zone: [-500, -500, 2500, 1933],
+    ratio: "xMidYMid slice",
+    rotation: "rotate(-22 750 467)",
+    elements: [{ el: "rect", x: -500, y: -500, width: 2500, height: 1933 }],
   },
 };

@@ -17,7 +17,9 @@ Chaîne du filtre : `feTurbulence` (bruit) → `feColorMatrix` (teinte + opacit�
 | `fumee` | turbulence | volutes floues | ambiance, profondeur | biseau |
 | `grain` | fractal fin | papier | casser le lisse d'un dégradé | carres |
 
-Stripes et Cloud sont les valeurs exactes du portfolio. Les autres sont des dérivés.
+Stripes et Cloud reproduisent le portfolio. Cloud y était réglé sur un dessin de 960 unités : ses valeurs sont ramenées à 1500 unités (fréquence × 0.64, flou × 1.56). Les autres presets sont des dérivés.
+
+**Changement d'échelle** : si un voile est dessiné dans un repère plus large de k fois, diviser `fx`/`fy` par k et multiplier `flou` par k pour garder le même aspect.
 
 ## Les réglages
 

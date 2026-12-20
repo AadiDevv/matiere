@@ -2,8 +2,9 @@ import type { Matiere, NomMatiere, ReglagesMatiere } from "./types";
 
 /**
  * <summary>
- * Presets de matières. Stripes et Cloud sont les valeurs exactes du
- * portfolio (scène gradientframe) ; les autres en sont des dérivés.
+ * Presets de matières. Stripes et Cloud reproduisent le portfolio (scène
+ * gradientframe), mis à l'échelle des formes de 1500 unités ; les autres en
+ * sont des dérivés.
  * Chaque preset porte aussi une suggestion de forme et de dégradé, utilisée
  * par le banc d'essai et comme point de départ par Claude.
  * </summary>
@@ -26,7 +27,8 @@ export const PRESETS: Record<NomMatiere, Preset> = {
   cloud: {
     nom: "Cloud",
     usage: "Nuages teintés sur un ciel en dégradé. Pour un grand fond d'en-tête.",
-    reglages: { type: "fractalNoise", fx: 0.009, fy: 0.009, octaves: 5, seed: 12, densite: 1.5, coupe: -0.55, flou: 3, fusion: "normal", teinte: "#4d59f2" },
+    // Portfolio : 0.009 et flou 3 sur 960 unités, ramenés à 1500 unités (× 0.64).
+    reglages: { type: "fractalNoise", fx: 0.0058, fy: 0.0058, octaves: 5, seed: 12, densite: 1.5, coupe: -0.55, flou: 4.7, fusion: "normal", teinte: "#4d59f2" },
     suggestion: { forme: "ciel", couleurs: ["#7d8ef0", "#c3ccf2", "#e6eaf6"] },
   },
   soie: {

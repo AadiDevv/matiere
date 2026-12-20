@@ -29,8 +29,12 @@ export function idRecette(r: Recette): string {
 /** Extrémités du dégradé pour un angle donné, en fractions de la boîte (gradientUnits par défaut). */
 export function axeDegrade(d: Degrade) {
   const a = ((d.angle ?? -45) * Math.PI) / 180;
-  const dx = Math.cos(a) / 2;
-  const dy = Math.sin(a) / 2;
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  // Demi-longueur façon CSS : à 45° les extrémités tombent pile sur les coins.
+  const l = (Math.abs(c) + Math.abs(s)) / 2;
+  const dx = c * l;
+  const dy = s * l;
   return { x1: n(0.5 - dx), y1: n(0.5 - dy), x2: n(0.5 + dx), y2: n(0.5 + dy) };
 }
 
@@ -103,8 +107,8 @@ export function recetteEnSvg(r: Recette): string {
 <linearGradient id="${id}-g" x1="${ax.x1}" y1="${ax.y1}" x2="${ax.x2}" y2="${ax.y2}">${stops}</linearGradient>
 ${filtre}
 </defs>
-<g fill="url(#${id}-g)"${r.matiere ? ` filter="url(#${id}-f)"` : ""}>
+${forme.rotation ? `<g transform="${forme.rotation}">` : ""}<g fill="url(#${id}-g)"${r.matiere ? ` filter="url(#${id}-f)"` : ""}>
 ${forme.elements.map(elementEnSvg).join("\n")}
-</g>
+</g>${forme.rotation ? "</g>" : ""}
 </svg>`;
 }

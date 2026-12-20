@@ -58,10 +58,12 @@ export function Voile({
           </filter>
         )}
       </defs>
-      <g fill={`url(#${id}-g)`} filter={filtre ? `url(#${id}-f)` : undefined}>
-        {forme.elements.map((e, i) => (
-          <ElementSvg key={i} e={e} />
-        ))}
+      <g transform={forme.rotation}>
+        <g fill={`url(#${id}-g)`} filter={filtre ? `url(#${id}-f)` : undefined}>
+          {forme.elements.map((e, i) => (
+            <ElementSvg key={i} e={e} />
+          ))}
+        </g>
       </g>
     </svg>
   );
