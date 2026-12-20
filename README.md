@@ -17,17 +17,23 @@ import { Voile } from "matiere";
 
 ## Installer dans un site
 
+Le dépôt est privé : on livre Matière dans le site sous forme d'archive, pour que le build (Docker, Coolify) n'ait besoin d'aucun accès GitHub.
+
 ```bash
-npm install ../matiere
+# depuis le site
+mkdir -p vendor && (cd ../matiere && npm pack --pack-destination ../<site>/vendor)
+npm install ./vendor/matiere-0.1.0.tgz
 ```
 
-Puis, dans `next.config.ts`, laisser Next compiler le TypeScript du paquet :
+Puis :
+- `next.config.ts` : `transpilePackages: ["matiere"]` (le paquet est livré en TypeScript source) ;
+- `Dockerfile` : `COPY vendor ./vendor` avant `npm ci`.
 
-```ts
-const nextConfig = { transpilePackages: ["matiere"] };
-```
+**Mettre à jour un site** : refaire `npm pack` puis `npm install` de la nouvelle archive.
 
-Le paquet n'a pas d'étape de build : il est livré en TypeScript source.
+Pas de `npm install ../matiere` : il crée un lien symbolique hors du projet, que Turbopack refuse de résoudre et que Docker ne voit pas.
+
+Premier site intégré : le portfolio (scène gradientframe), branche `feat/matiere`.
 
 ## Documentation
 
