@@ -67,6 +67,60 @@ export const PRESETS: Record<NomMatiere, Preset> = {
     reglages: { type: "fractalNoise", fx: 0.85, fy: 0.85, octaves: 3, seed: 2, densite: 1.2, coupe: -0.55, flou: 0, fusion: "overlay", teinte: "#ffffff" },
     suggestion: { forme: "carres", couleurs: ["#00c0ff", "#6366f1", "#4830ff"] },
   },
+  aurore: {
+    nom: "Aurore",
+    usage: "Rideaux de lumière verticaux, très flous. Grand fond sombre ou coloré.",
+    reglages: { type: "fractalNoise", fx: 0.01, fy: 0.0012, octaves: 3, seed: 5, densite: 1.8, coupe: -0.6, flou: 6, fusion: "screen", teinte: "#ffffff" },
+    suggestion: { forme: "ciel", couleurs: ["#0f766e", "#4830ff", "#b010f0"] },
+  },
+  satin: {
+    nom: "Satin",
+    usage: "Plis souples en lumière rasante. Doux, élégant, sur forme inclinée.",
+    reglages: { type: "fractalNoise", fx: 0.018, fy: 0.0012, octaves: 2, seed: 14, densite: 1.3, coupe: -0.45, flou: 3, fusion: "soft-light", teinte: "#ffffff" },
+    suggestion: { forme: "carres", couleurs: ["#f43f5e", "#fb7185", "#f59e0b"] },
+  },
+  holo: {
+    nom: "Holographique",
+    usage: "Reflets irisés en bandes (bruit teinté en overlay). Tech, ludique.",
+    reglages: { type: "fractalNoise", fx: 0.004, fy: 0.03, octaves: 2, seed: 27, densite: 1.4, coupe: -0.3, flou: 2, fusion: "overlay", teinte: "#00ffd5" },
+    suggestion: { forme: "carres", couleurs: ["#a855f7", "#06b6d4", "#f472b6"] },
+  },
+  topo: {
+    nom: "Topographie",
+    usage: "Courbes de niveau fines (densité négative sur turbulence à 1 octave). Carte, terrain, données.",
+    reglages: { type: "turbulence", fx: 0.005, fy: 0.005, octaves: 1, seed: 3, densite: -28, coupe: 1.7, flou: 0, fusion: "screen", teinte: "#ffffff" },
+    suggestion: { forme: "galets", couleurs: ["#312e81", "#4830ff", "#06b6d4"] },
+  },
+  givre: {
+    nom: "Givre",
+    usage: "Réseau de petites fissures, comme une vitre gelée. Plus serré que Topographie.",
+    reglages: { type: "turbulence", fx: 0.018, fy: 0.018, octaves: 2, seed: 21, densite: -18, coupe: 1.5, flou: 0, fusion: "screen", teinte: "#ffffff" },
+    suggestion: { forme: "biseau", couleurs: ["#0ea5e9", "#6366f1", "#a5b4fc"] },
+  },
+  encre: {
+    nom: "Encre",
+    usage: "Taches d'encre sombres sur un dégradé pastel. Artisanal, éditorial.",
+    reglages: { type: "fractalNoise", fx: 0.006, fy: 0.006, octaves: 5, seed: 8, densite: 6, coupe: -3.1, flou: 1.5, fusion: "multiply", teinte: "#1b0a3a" },
+    suggestion: { forme: "galets", couleurs: ["#f5d0fe", "#c4b5fd", "#a5f3fc"] },
+  },
+  etoiles: {
+    nom: "Étoiles",
+    usage: "Points lumineux épars sur fond sombre. Réglage ajusté par l'utilisateur.",
+    reglages: { type: "fractalNoise", fx: 0.697, fy: 0.68, octaves: 1, seed: 60, densite: 7.25, coupe: -5.29, flou: 1, fusion: "screen", teinte: "#ffffff" },
+    suggestion: { forme: "ciel", couleurs: ["#0b0a1f", "#1e1b4b", "#312e81"] },
+  },
+  velours: {
+    nom: "Velours",
+    usage: "Grain sombre en multiply : profondeur, matière riche. Couleurs chaudes.",
+    reglages: { type: "fractalNoise", fx: 0.55, fy: 0.55, octaves: 3, seed: 6, densite: 1, coupe: -0.35, flou: 0.6, fusion: "multiply", teinte: "#2a0a3a" },
+    suggestion: { forme: "carres", couleurs: ["#7c2d12", "#be123c", "#a21caf"] },
+  },
+  beton: {
+    nom: "Béton",
+    usage: "Minéral et sourd, en multiply gris. Fond calme, sobre.",
+    reglages: { type: "fractalNoise", fx: 0.04, fy: 0.04, octaves: 5, seed: 19, densite: 1.2, coupe: -0.4, flou: 0, fusion: "multiply", teinte: "#6b6a78" },
+    suggestion: { forme: "biseau", couleurs: ["#e5e7eb", "#cbd5e1", "#94a3b8"] },
+  },
 };
 
 /**

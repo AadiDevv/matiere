@@ -31,7 +31,7 @@ export interface ReglagesMatiere {
   octaves: number;
   /** Tirage aléatoire : même réglage, autre dessin. */
   seed: number;
-  /** Multiplie l'opacité du bruit. */
+  /** Multiplie l'opacité du bruit. Négative : le motif apparaît là où le bruit est faible (lignes fines). */
   densite: number;
   /** Décalage d'opacité : plus négatif = zones claires coupées, motif plus détaché. */
   coupe: number;
@@ -52,7 +52,16 @@ export type NomMatiere =
   | "pluie"
   | "marbre"
   | "fumee"
-  | "grain";
+  | "grain"
+  | "aurore"
+  | "satin"
+  | "holo"
+  | "topo"
+  | "givre"
+  | "encre"
+  | "etoiles"
+  | "velours"
+  | "beton";
 
 /**
  * <summary>

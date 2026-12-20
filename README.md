@@ -20,7 +20,7 @@ import { Voile } from "matiere";
 Le dépôt est public : on installe une version taguée depuis son archive GitHub. Pas besoin de git dans l'image Docker.
 
 ```bash
-npm install https://github.com/AadiDevv/matiere/archive/refs/tags/v0.2.0.tar.gz
+npm install https://github.com/AadiDevv/matiere/archive/refs/tags/v0.3.0.tar.gz
 ```
 
 Puis, dans `next.config.ts` : `transpilePackages: ["matiere"]` (le paquet est livré en TypeScript source).
